@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOCC Index</title>
+<style>
+/* Layout: a one-column ledger. Formula stated once at top, the working list below, leaderboard pinned above it. */
+:root{
+  /* BU SPH palette: purple family primary, aqua accent, flat grays. Heldane/Founders stand-ins: system serif for display, Arial for text. */
+  --bg:#efefef; --paper:#ffffff; --ink:#141518; --muted:#3c3e40; --rule:#d6d6d6;
+  --accent:#64379f; --accent-ink:#ffffff; --tint:#ddacf5; --good:#27104e; --pop:#75e8e7;
+  --display:"Heldane Display",Georgia,"Times New Roman",Times,serif;
+  --body:"Founders Grotesk",Arial,Helvetica,system-ui,sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141518; --paper:#27104e; --ink:#efefef; --muted:#d6d6d6; --rule:#3c3e40;
+  --accent:#ddacf5; --accent-ink:#141518; --tint:#64379f; --good:#75e8e7; --pop:#75e8e7; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#141518; --paper:#27104e; --ink:#efefef; --muted:#d6d6d6; --rule:#3c3e40;
+  --accent:#ddacf5; --accent-ink:#141518; --tint:#64379f; --good:#75e8e7; --pop:#75e8e7; color-scheme:dark }
+
+img{max-width:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:960px;margin:0 auto;display:grid;gap:28px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,64px);letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--accent)}
+h2{font-size:28px}
+h3{font-size:20px}
+p{margin:0;max-width:62ch}
+.lede{font-size:17px;color:var(--muted);max-width:60ch}
+.lede b{color:var(--accent)}
+.formula{font-family:var(--display);font-size:clamp(22px,4vw,32px);padding:18px 22px;border-block:2px solid var(--accent);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.formula .frac{display:inline-grid;text-align:center;vertical-align:middle}
+.formula .frac span:first-child{border-bottom:1px solid var(--ink);padding:0 6px}
+.formula small{font-family:var(--body);font-size:13px;color:var(--muted)}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:700;font-stretch:condensed}
+.scale{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:baseline;max-width:62ch}
+.scale b{font-family:var(--display);font-size:22px;font-weight:700;color:var(--accent)}
+.scale .zero b{color:var(--muted)}
+.scale .zero{color:var(--muted)}
+
+form.search{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--paper);border:1px solid var(--rule);padding:18px;border-radius:4px}
+form.search label{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+form.search input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);padding:8px 10px;border-radius:3px;min-width:0}
+form.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:3px}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;padding:10px 18px;font-weight:700}
+.primary:disabled{opacity:.6;cursor:wait}
+.ghost{background:none;border:1px solid var(--rule);color:var(--ink);padding:8px 14px}
+.status{font-size:13px;color:var(--muted)}
+.opts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted)}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts input[type=number]{width:4em;font:inherit;padding:2px 6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px}
+
+.board{background:var(--paper);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.board header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;padding:16px 18px;border-bottom:1px solid var(--rule)}
+.board .example{font-size:12px;color:var(--muted);font-style:italic}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--rule)}
+td{padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right;white-space:nowrap}
+td.rank{font-family:var(--display);font-size:22px;font-weight:700;color:var(--muted);width:2.2em;text-align:right}
+td.score{font-family:var(--display);font-size:22px;font-weight:700;text-align:right;white-space:nowrap}
+tr.first td.score,tr.first td.rank{color:var(--accent)}
+td.title{min-width:0}
+td.title a{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
+td.title a:hover{border-color:var(--accent)}
+td.title .meta{display:block;font-size:12px;color:var(--muted)}
+.empty{padding:28px 18px;color:var(--muted);font-size:14px}
+
+.rate{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.rate button{border:0;background:none;color:var(--muted);width:34px;height:32px;font-weight:600;border-right:1px solid var(--rule);border-radius:0}
+.rate button:last-child{border-right:0}
+.rate button:hover{background:var(--tint);color:var(--ink)}
+.rate button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.rate button[aria-pressed=true][data-v="4"]{background:var(--pop);color:#141518}
+.rate button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.cand td{font-size:14px}
+.cand td.title{max-width:52ch}
+.why{display:block;margin-top:6px}
+.why textarea{font:inherit;font-size:13px;width:100%;min-width:14em;max-width:36em;box-sizing:border-box;padding:6px 8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;resize:vertical}
+.why textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+td.title .quote{display:block;margin-top:4px;font-family:var(--display);font-style:italic;font-size:16px;color:var(--ink)}
+.hint{font-size:13px;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.toast{font-size:13px;color:var(--good)}
+footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
+@media (max-width:640px){
+  form.search{grid-template-columns:1fr}
+  td.title{max-width:none}
+  .rate button{width:30px}
+}
+@media (prefers-reduced-motion:no-preference){ .rate button{transition:background .12s} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section>
+    <h1>The MOCC Index<em>.</em></h1>
+    <p class="lede" style="margin-top:10px"><b>M</b>ost <b>O</b>verlooked <b>C</b>ontribution <b>C</b>ount. The MOCC is to rank your best papers that apparently nobody knows about. Highly cited publications are not eligible. Very recent publications are not eligible. Papers you'd rather forget are not eligible. MOCC recognizes the papers you liked, weighted by how long the field has been sadly ignoring them.</p>
+  </section>
+
+  <section class="formula" aria-label="Formula">
+    <span>MOCC&nbsp;=&nbsp;L&nbsp;×&nbsp;<span class="frac"><span>(years since publication)<sup>2</sup></span><span>citations + 1</span></span></span>
+    <small>Letters, replies and preprints are rarely included, and papers from the last two years are omitted. L is your subjective author assessment of the paper, 0 to 4.</small>
+  </section>
+
+  <section>
+    <div class="eyebrow" style="margin-bottom:8px">The L scale</div>
+    <p class="hint" style="margin-bottom:8px">A 3 or a 4 asks you for one sentence on why you loved it. The sentence goes on the list.</p>
+    <div class="scale">
+      <b>4</b><span>Awesome. Would send to a stranger unprompted.</span>
+      <b>3</b><span>Maybe my love for this paper is a me-thing?</span>
+      <b>2</b><span>Sure, it wasn't perfect, but some parts were pretty nifty.</span>
+      <b>1</b><span>Still think the point was right.</span>
+      <span class="zero"><b>0</b></span><span class="zero">Even I can't really remember that paper.</span>
+    </div>
+  </section>
+
+  <form class="search" id="search">
+    <label>ORCID iD <input id="orcid" name="orcid" placeholder="0000-0000-0000-0000" inputmode="numeric" pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]" autocomplete="off"></label>
+    <label>Or last name and first initial(s), if your ORCID record is thin <span style="display:flex;gap:8px"><input id="last" name="last" placeholder="Researcher" autocomplete="family-name" style="flex:2"><input id="init" name="init" placeholder="AB" maxlength="4" style="flex:1"></span></label>
+    <div class="opts">
+      <label><input type="checkbox" id="exLetters" checked> Drop letters and replies</label>
+      <label><input type="checkbox" id="exPreprints" checked> Drop preprints</label>
+      <label>Show top <input type="number" id="topN" value="10" min="3" max="50"></label>
+    </div>
+    <div class="actions">
+      <button type="submit" class="primary" id="go">Find my papers</button>
+      <span class="status" id="status">Reads the works on your ORCID record, finds them in PubMed, and gets NIH iCite citation counts. Nothing leaves your browser except those requests.</span>
+    </div>
+  </form>
+
+  <section class="board" id="candidates" hidden>
+    <header>
+      <div>
+        <h2>Rate your papers</h2>
+        <div class="hint" id="candHint"></div>
+        <div class="hint" id="ageNote" style="margin-top:6px"></div>
+        <div class="hint" style="margin-top:6px;color:var(--accent);font-weight:700">Scroll to the bottom for a shareable list of your highest MOCC-scoring papers.</div>
+      </div>
+    </header>
+    <div class="tablewrap"><table class="cand">
+      <thead><tr><th>Year</th><th>Cites</th><th>Base</th><th>Paper</th><th>L and why</th></tr></thead>
+      <tbody id="candBody"></tbody>
+    </table></div>
+    <div class="tools">
+      <span>Ratings stay in this browser.</span>
+      <button type="button" class="ghost" id="clear">Clear my ratings</button>
+    </div>
+  </section>
+
+  <section class="board" id="board" hidden>
+    <header>
+      <h2 id="boardTitle">Top 10</h2>
+      <span class="example" id="boardNote"></span>
+    </header>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>MOCC</th><th>Paper</th></tr></thead>
+      <tbody id="boardBody"></tbody>
+    </table></div>
+    <div class="tools">
+      <button type="button" class="ghost" id="copy">Copy list as text</button>
+      <span class="toast" id="toast"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p>Citation counts come from NIH iCite and count only citing papers that are themselves in PubMed, so they run lower than Google Scholar. The ORCID route only sees works you've added to your record; the name route sees everything PubMed attributes to that name, namesakes included, so leave anything that isn't yours unrated. Papers from the current and previous year are omitted. Candidates are listed by base score (years² ÷ citations + 1) so the papers that could place are at the top.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const YEAR=new Date().getFullYear();
+  const LETTER=/(respond to|response to|-reply\b|\breply\b|^re:|\bletter\b|author'?s reply|comment on|\berratum\b|\bcorrection\b|policy brief)/i;
+  const PREPRINT=/^(medRxiv|bioRxiv|Res Sq|arXiv|SSRN|PsyArXiv|OSF)/i;
+  const SCALE={4:'Awesome',3:'Me-thing?',2:'Nifty parts',1:'Point was right',0:"Can't remember"};
+
+  let papers=[]; let ratings={}; let whys={}; let key='';
+  function load(){ try{ ratings=JSON.parse(localStorage.getItem('mocc:'+key)||'{}'); whys=JSON.parse(localStorage.getItem('moccwhy:'+key)||'{}'); }catch(e){ ratings={}; whys={}; } }
+  function save(){ try{ localStorage.setItem('mocc:'+key,JSON.stringify(ratings)); localStorage.setItem('moccwhy:'+key,JSON.stringify(whys)); }catch(e){} }
+
+  function base(p){ return Math.pow(YEAR-p.year,2)/((p.cites||0)+1); }
+  function mocc(p){ return (ratings[p.pmid]||0)*base(p); }
+  function eligible(p){
+    if($('exLetters').checked && LETTER.test(p.title)) return false;
+    if($('exPreprints').checked && PREPRINT.test(p.journal||'')) return false;
+    if(p.year >= YEAR-1) return false;
+    return true;
+  }
+  function link(p){ return p.doi ? 'https://doi.org/'+p.doi : 'https://pubmed.ncbi.nlm.nih.gov/'+p.pmid+'/'; }
+  function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function renderBoard(rows){
+    const n=+$('topN').value||10;
+    $('board').hidden=!rows.length;
+    if(!rows.length) return;
+    $('boardTitle').textContent='Your top '+Math.min(n,rows.length);
+    $('boardNote').textContent=`${rows.length} rated and eligible`;
+    $('boardBody').innerHTML=rows.slice(0,n).map((p,i)=>`<tr class="${i===0?'first':''}">
+      <td class="rank">${i+1}</td>
+      <td class="score">${p.mocc.toFixed(0)}</td>
+      <td class="title"><a href="${link(p)}" target="_blank" rel="noopener">${esc(p.title.replace(/\.$/,''))}</a><span class="meta">${esc(p.authors)}</span><span class="meta"><i>${esc(p.journal)}</i> ${p.year} · ${p.cites} citation${p.cites===1?'':'s'} in ${YEAR-p.year} year${YEAR-p.year===1?'':'s'}</span>${p.why?`<span class="quote">“${esc(p.why)}”</span>`:''}</td>
+    </tr>`).join('');
+  }
+  function currentRows(){
+    return papers.filter(eligible).map(p=>Object.assign({},p,{L:ratings[p.pmid]||0,mocc:mocc(p),why:(whys[p.pmid]||'').trim()}))
+      .filter(p=>p.mocc>0).sort((a,b)=>b.mocc-a.mocc);
+  }
+  function refresh(){
+    if(!papers.length){ renderBoard([]); return; }
+    renderBoard(currentRows());
+    document.querySelectorAll('#candBody tr').forEach(tr=>{ tr.hidden=!eligible(papers[+tr.dataset.i]); });
+  }
+
+  function renderCandidates(){
+    const idx=papers.map((p,i)=>i).sort((a,b)=>base(papers[b])-base(papers[a]));
+    $('candBody').innerHTML=idx.map(i=>{const p=papers[i];return `<tr data-i="${i}">
+      <td class="n">${p.year}</td><td class="n">${p.cites}</td><td class="n">${base(p).toFixed(1)}</td>
+      <td class="title"><a href="${link(p)}" target="_blank" rel="noopener">${esc(p.title.replace(/\.$/,''))}</a><span class="meta">${esc(p.authors)}</span><span class="meta"><i>${esc(p.journal)}</i></span></td>
+      <td><div class="rate" role="group" aria-label="Fondness">${[0,1,2,3,4].map(v=>`<button type="button" data-v="${v}" title="${SCALE[v]}" aria-pressed="${ratings[p.pmid]===v}">${v}</button>`).join('')}</div><label class="why" ${(ratings[p.pmid]||0)>=3?'':'hidden'}><textarea id="why-${p.pmid}" rows="2" maxlength="280" placeholder="One sentence: why did you love it?">${esc(whys[p.pmid]||'')}</textarea></label></td>
+    </tr>`;}).join('');
+    const recent=papers.filter(p=>p.year>=YEAR-1).length;
+    $('candHint').textContent=`${papers.length-recent} papers, listed by base score so the ones that could place are on top. Unrated counts as 0.`;
+    $('ageNote').textContent=recent?`${recent} paper${recent===1?'':'s'} from ${YEAR-1} and ${YEAR} omitted. If this substantially adversely impacts your MOCC score, you are not old enough to have been ignored. Rest assured, your MOCC score will grow with time.`:'';
+    $('candidates').hidden=false;
+    refresh();
+  }
+  $('candBody').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-v]'); if(!b) return;
+    const tr=b.closest('tr'); const p=papers[+tr.dataset.i]; const v=+b.dataset.v;
+    if(ratings[p.pmid]===v) delete ratings[p.pmid]; else ratings[p.pmid]=v;
+    save();
+    tr.querySelectorAll('button[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(ratings[p.pmid]===+x.dataset.v)));
+    const why=tr.querySelector('.why'); why.hidden=!((ratings[p.pmid]||0)>=3);
+    if(!why.hidden && !whys[p.pmid]) why.querySelector('textarea').focus();
+    refresh();
+  });
+  ['exLetters','exPreprints','topN'].forEach(id=>$(id).addEventListener('input',refresh));
+  $('candBody').addEventListener('input',e=>{
+    const t=e.target.closest('textarea'); if(!t) return;
+    whys[t.id.slice(4)]=t.value; save(); refresh();
+  });
+  $('clear').addEventListener('click',()=>{ ratings={}; whys={}; save(); renderCandidates(); });
+
+  async function getJSON(u,opts){ const host=new URL(u).host.replace(/^(pub|eutils)\./,''); let r; try{ r=await fetch(u,opts); }catch(e){ throw new Error('no answer from '+host+' (blocked, offline, or the request was too long)'); } if(!r.ok) throw new Error(r.status+' from '+host); return r.json(); }
+  $('search').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const orcid=$('orcid').value.trim().toUpperCase();
+    const last=$('last').value.trim(), init=$('init').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+    const go=$('go'), st=$('status');
+    if(!orcid && !(last&&init)){ st.textContent='Enter an ORCID iD, or a last name and first initial.'; return; }
+    key=(orcid||last+'_'+init).toLowerCase(); load(); go.disabled=true;
+    try{
+      let ids=[]; let viaOrcid=false;
+      if(orcid){
+        st.textContent='Reading your ORCID record…';
+        const w=await getJSON(`https://pub.orcid.org/v3.0/${orcid}/works`,{headers:{Accept:'application/json'}}).catch(e=>{ throw new Error(/404/.test(e.message)?'ORCID '+orcid+' not found':e.message); });
+        const pm=new Set(), dois=new Set();
+        for(const g of (w.group||[])) for(const e of ((g['external-ids']||{})['external-id']||[])){
+          const t=(e['external-id-type']||'').toLowerCase(), v=(e['external-id-value']||'').trim();
+          if(t==='pmid'&&/^\d+$/.test(v)) pm.add(v); else if(t==='doi'&&v) dois.add(v.replace(/^https?:\/\/(dx\.)?doi\.org\//i,''));
+        }
+        ids=[...pm];
+        const d=[...dois]; let found=0;
+        for(let i=0;i<d.length;i+=25){
+          st.textContent=`Matching ORCID works to PubMed… ${Math.min(i+25,d.length)} of ${d.length} DOIs`;
+          const term=d.slice(i,i+25).map(x=>'"'+x.replace(/"/g,'')+'"[DOI]').join(' OR ');
+          const es=await getJSON('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmax=100&retmode=json&term='+encodeURIComponent(term));
+          const got=es.esearchresult.idlist||[]; found+=got.length; ids.push(...got);
+        }
+        ids=[...new Set(ids)]; viaOrcid=true;
+        if(!ids.length){ st.textContent='Your ORCID record has no works PubMed can find. Add them on orcid.org, or use the name route.'; go.disabled=false; return; }
+      } else {
+        st.textContent='Searching PubMed…';
+        const es=await getJSON(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(`${last} ${init}[Author]`)}&retmax=3000&retmode=json`);
+        ids=es.esearchresult.idlist||[];
+        if(!ids.length){ st.textContent='PubMed found nothing for that name. Check the spelling and initial.'; go.disabled=false; return; }
+      }
+      const rows=[];
+      for(let i=0;i<ids.length;i+=100){
+        st.textContent=`Getting citation counts… ${Math.min(i+100,ids.length)} of ${ids.length}`;
+        const d=await getJSON('https://icite.od.nih.gov/api/pubs?pmids='+ids.slice(i,i+100).join(',')+'&fl=pmid,year,title,journal,authors,citation_count,doi');
+        rows.push(...d.data);
+      }
+      const ln=last.toLowerCase();
+      papers=rows.filter(r=>r.year&&r.title&&(viaOrcid||(r.authors||[]).some(a=>{
+        const n=(a.fullName||'').toLowerCase(); const parts=n.split(','); if(parts.length<2) return false;
+        return parts[0].trim()===ln && parts[1].trim().replace(/[^a-z]/g,'').toUpperCase().startsWith(init[0]);
+      }))).map(r=>{
+        const a=(r.authors||[]).map(x=>{const [ln,fn='']=(x.fullName||'').split(','); return ln.trim()+(fn.trim()?' '+fn.trim().split(/[\s-]+/).map(w=>w[0]).join('').toUpperCase():'');}).filter(Boolean);
+        const authors=a.length>8?a.slice(0,7).join(', ')+', … '+a[a.length-1]:a.join(', ');
+        return {pmid:String(r.pmid),year:+r.year,title:r.title,journal:r.journal||'',cites:r.citation_count||0,doi:r.doi||'',authors};
+      });
+      st.textContent=viaOrcid?`${papers.length} papers from your ORCID record found in PubMed.`:`${papers.length} papers matched ${last} ${init}.`;
+      renderCandidates();
+      $('candidates').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(err){ st.textContent='Stopped: '+err.message+'. Try again in a moment, or use the other route.'; }
+    go.disabled=false;
+  });
+
+  $('copy').addEventListener('click',()=>{
+    const rows=currentRows().slice(0,+$('topN').value||10);
+    const txt=rows.map((p,i)=>`${i+1}. MOCC ${p.mocc.toFixed(0)} — ${p.authors}. ${p.title.replace(/\.$/,'')}. ${p.journal} ${p.year}. ${link(p)}${p.why?'\n   “'+p.why+'”':''}`).join('\n')
+      +'\n\nMOCC = L × (years since publication)² ÷ (citations + 1)';
+    const done=()=>{ $('toast').textContent='Copied'; setTimeout(()=>$('toast').textContent='',2000); };
+    const fail=()=>{ $('toast').textContent='Copy blocked here; select the table instead.'; };
+    try{ navigator.clipboard.writeText(txt).then(done,fail); }catch(e){ fail(); }
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
