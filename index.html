@@ -1,10 +1,9 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MOCC Index</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Layout: a one-column ledger. Formula stated once at top, the working list below, leaderboard pinned above it. */
 :root{
   /* BU SPH palette: purple family primary, aqua accent, flat grays. Heldane/Founders stand-ins: system serif for display, Arial for text. */
@@ -12,7 +11,6 @@
   --accent:#64379f; --accent-ink:#ffffff; --tint:#ddacf5; --good:#27104e; --pop:#75e8e7;
   --display:"Heldane Display",Georgia,"Times New Roman",Times,serif;
   --body:"Founders Grotesk",Arial,Helvetica,system-ui,sans-serif;
-  color-scheme:light dark;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#141518; --paper:#27104e; --ink:#efefef; --muted:#d6d6d6; --rule:#3c3e40;
@@ -21,9 +19,7 @@
   --bg:#141518; --paper:#27104e; --ink:#efefef; --muted:#d6d6d6; --rule:#3c3e40;
   --accent:#ddacf5; --accent-ink:#141518; --tint:#64379f; --good:#75e8e7; --pop:#75e8e7; color-scheme:dark }
 
-img{max-width:100%}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
 .wrap{max-width:960px;margin:0 auto;display:grid;gap:28px}
 h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
@@ -33,7 +29,6 @@ h2{font-size:28px}
 h3{font-size:20px}
 p{margin:0;max-width:62ch}
 .lede{font-size:17px;color:var(--muted);max-width:60ch}
-.lede b{color:var(--accent)}
 .formula{font-family:var(--display);font-size:clamp(22px,4vw,32px);padding:18px 22px;border-block:2px solid var(--accent);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
 .formula .frac{display:inline-grid;text-align:center;vertical-align:middle}
 .formula .frac span:first-child{border-bottom:1px solid var(--ink);padding:0 6px}
@@ -77,7 +72,7 @@ td.title .meta{display:block;font-size:12px;color:var(--muted)}
 .empty{padding:28px 18px;color:var(--muted);font-size:14px}
 
 .rate{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
-.rate button{border:0;background:none;color:var(--muted);width:34px;height:32px;font-weight:600;border-right:1px solid var(--rule);border-radius:0}
+.rate button{border:0;background:none;color:var(--muted);width:34px;height:32px;font-weight:600;border-right:1px solid var(--rule)}
 .rate button:last-child{border-right:0}
 .rate button:hover{background:var(--tint);color:var(--ink)}
 .rate button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
@@ -91,6 +86,7 @@ td.title .meta{display:block;font-size:12px;color:var(--muted)}
 td.title .quote{display:block;margin-top:4px;font-family:var(--display);font-style:italic;font-size:16px;color:var(--ink)}
 .hint{font-size:13px;color:var(--muted)}
 .tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.tools .note{flex:1 1 28ch;min-width:0}
 .toast{font-size:13px;color:var(--good)}
 footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
 @media (max-width:640px){
@@ -100,12 +96,12 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
 }
 @media (prefers-reduced-motion:no-preference){ .rate button{transition:background .12s} }
 </style>
-</head>
-<body>
+</head><body>
+
 <div class="wrap">
   <section>
     <h1>The MOCC Index<em>.</em></h1>
-    <p class="lede" style="margin-top:10px"><b>M</b>ost <b>O</b>verlooked <b>C</b>ontribution <b>C</b>ount. The MOCC is to rank your best papers that apparently nobody knows about. Highly cited publications are not eligible. Very recent publications are not eligible. Papers you'd rather forget are not eligible. MOCC recognizes the papers you liked, weighted by how long the field has been sadly ignoring them.</p>
+    <p class="lede" style="margin-top:10px"><b style="color:var(--accent)">M</b>ost <b style="color:var(--accent)">O</b>verlooked <b style="color:var(--accent)">C</b>ontribution <b style="color:var(--accent)">C</b>ount. The MOCC is to rank your best papers that apparently nobody knows about. Highly cited publications are not eligible. Very recent publications are not eligible. Papers you'd rather forget are not eligible. MOCC recognizes the papers you liked, weighted by how long the field has been sadly ignoring them.</p>
   </section>
 
   <section class="formula" aria-label="Formula">
@@ -126,7 +122,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
   </section>
 
   <form class="search" id="search">
-    <label>ORCID iD <input id="orcid" name="orcid" placeholder="0000-0000-0000-0000" inputmode="numeric" pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]" autocomplete="off"></label>
+    <label>ORCID iD <input id="orcid" name="orcid" placeholder="0000-0000-0000-0000" inputmode="numeric" pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9Xx]" autocomplete="off"></label>
     <label>Or last name and first initial(s), if your ORCID record is thin <span style="display:flex;gap:8px"><input id="last" name="last" placeholder="Researcher" autocomplete="family-name" style="flex:2"><input id="init" name="init" placeholder="AB" maxlength="4" style="flex:1"></span></label>
     <div class="opts">
       <label><input type="checkbox" id="exLetters" checked> Drop letters and replies</label>
@@ -153,8 +149,10 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
       <tbody id="candBody"></tbody>
     </table></div>
     <div class="tools">
-      <span>Ratings stay in this browser.</span>
+      <span class="note" id="saveNote">Ratings stay in this browser.</span>
+      <button type="button" class="ghost linkbtn" data-toast="toast1" hidden>Copy my link</button>
       <button type="button" class="ghost" id="clear">Clear my ratings</button>
+      <span class="toast" id="toast1"></span>
     </div>
   </section>
 
@@ -169,6 +167,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     </table></div>
     <div class="tools">
       <button type="button" class="ghost" id="copy">Copy list as text</button>
+      <button type="button" class="ghost linkbtn" data-toast="toast" hidden>Copy my link</button>
       <span class="toast" id="toast"></span>
     </div>
   </section>
@@ -185,10 +184,50 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
   const LETTER=/(respond to|response to|-reply\b|\breply\b|^re:|\bletter\b|author'?s reply|comment on|\berratum\b|\bcorrection\b|policy brief)/i;
   const PREPRINT=/^(medRxiv|bioRxiv|Res Sq|arXiv|SSRN|PsyArXiv|OSF)/i;
   const SCALE={4:'Awesome',3:'Me-thing?',2:'Nifty parts',1:'Point was right',0:"Can't remember"};
+  const ORCID_RE=/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
+  // Inside another page's frame the address bar isn't ours, so the link can't carry anything; fall back to browser storage only.
+  const FRAMED=(()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 
   let papers=[]; let ratings={}; let whys={}; let key='';
+  let cur=null;      // who the loaded papers belong to: {o} or {n,i}
+  let pending=null;  // state read from the address, waiting for its search to finish
+  let lastHash='';
   function load(){ try{ ratings=JSON.parse(localStorage.getItem('mocc:'+key)||'{}'); whys=JSON.parse(localStorage.getItem('moccwhy:'+key)||'{}'); }catch(e){ ratings={}; whys={}; } }
-  function save(){ try{ localStorage.setItem('mocc:'+key,JSON.stringify(ratings)); localStorage.setItem('moccwhy:'+key,JSON.stringify(whys)); }catch(e){} }
+  function save(){ try{ localStorage.setItem('mocc:'+key,JSON.stringify(ratings)); localStorage.setItem('moccwhy:'+key,JSON.stringify(whys)); }catch(e){} scheduleHash(); }
+
+  /* ---- state in the address: #o=<orcid>&r=<pmid>-<L>.<pmid>-<L>&w=<json of why sentences> ---- */
+  /*HASH-START*/
+  function buildHash(who,ratings,whys,opts){
+    const q=new URLSearchParams();
+    if(who.o) q.set('o',who.o); else { q.set('n',who.n); q.set('i',who.i); }
+    const r=Object.keys(ratings).filter(k=>/^\d+$/.test(k)).map(k=>k+'-'+ratings[k]).join('.');
+    if(r) q.set('r',r);
+    const w={}; for(const k in whys){ const t=String(whys[k]||'').trim(); if(t) w[k]=t; }
+    if(Object.keys(w).length) q.set('w',JSON.stringify(w));
+    if(opts.letters===false) q.set('l','0');
+    if(opts.preprints===false) q.set('p','0');
+    if(opts.top && opts.top!==10) q.set('t',String(opts.top));
+    return '#'+q.toString();
+  }
+  function parseHash(hash){
+    const h=String(hash||'').replace(/^#/,''); if(h.indexOf('=')<0) return null;
+    let q; try{ q=new URLSearchParams(h); }catch(e){ return null; }
+    const o=(q.get('o')||'').trim().toUpperCase();
+    const n=(q.get('n')||'').trim().slice(0,60), i=(q.get('i')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+    const who=ORCID_RE.test(o)?{o}:(n&&i?{n,i}:null);
+    if(!who) return null;
+    const r={}; (q.get('r')||'').split('.').forEach(x=>{ const m=/^(\d{1,9})-([0-4])$/.exec(x); if(m) r[m[1]]=+m[2]; });
+    const w={}; try{ const j=JSON.parse(q.get('w')||'{}'); for(const k in j) if(/^\d{1,9}$/.test(k)&&typeof j[k]==='string') w[k]=j[k].slice(0,280); }catch(e){}
+    const t=parseInt(q.get('t'),10);
+    return {who,r,w,letters:q.get('l')!=='0',preprints:q.get('p')!=='0',top:t>=3&&t<=50?t:10};
+  }
+  /*HASH-END*/
+  function writeHash(){
+    if(FRAMED||!cur) return;
+    const h=buildHash(cur,ratings,whys,{letters:$('exLetters').checked,preprints:$('exPreprints').checked,top:+$('topN').value||10});
+    try{ history.replaceState(null,'',h); lastHash=location.hash; }catch(e){}
+  }
+  let hashT; function scheduleHash(){ clearTimeout(hashT); hashT=setTimeout(writeHash,250); }
 
   function base(p){ return Math.pow(YEAR-p.year,2)/((p.cites||0)+1); }
   function mocc(p){ return (ratings[p.pmid]||0)*base(p); }
@@ -210,7 +249,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     $('boardBody').innerHTML=rows.slice(0,n).map((p,i)=>`<tr class="${i===0?'first':''}">
       <td class="rank">${i+1}</td>
       <td class="score">${p.mocc.toFixed(0)}</td>
-      <td class="title"><a href="${link(p)}" target="_blank" rel="noopener">${esc(p.title.replace(/\.$/,''))}</a><span class="meta">${esc(p.authors)}</span><span class="meta"><i>${esc(p.journal)}</i> ${p.year} · ${p.cites} citation${p.cites===1?'':'s'} in ${YEAR-p.year} year${YEAR-p.year===1?'':'s'}</span>${p.why?`<span class="quote">“${esc(p.why)}”</span>`:''}</td>
+      <td class="title"><a href="${esc(link(p))}" target="_blank" rel="noopener">${esc(p.title.replace(/\.$/,''))}</a><span class="meta">${esc(p.authors)}</span><span class="meta"><i>${esc(p.journal)}</i> ${p.year} · ${p.cites} citation${p.cites===1?'':'s'} in ${YEAR-p.year} year${YEAR-p.year===1?'':'s'}</span>${p.why?`<span class="quote">“${esc(p.why)}”</span>`:''}</td>
     </tr>`).join('');
   }
   function currentRows(){
@@ -227,7 +266,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     const idx=papers.map((p,i)=>i).sort((a,b)=>base(papers[b])-base(papers[a]));
     $('candBody').innerHTML=idx.map(i=>{const p=papers[i];return `<tr data-i="${i}">
       <td class="n">${p.year}</td><td class="n">${p.cites}</td><td class="n">${base(p).toFixed(1)}</td>
-      <td class="title"><a href="${link(p)}" target="_blank" rel="noopener">${esc(p.title.replace(/\.$/,''))}</a><span class="meta">${esc(p.authors)}</span><span class="meta"><i>${esc(p.journal)}</i></span></td>
+      <td class="title"><a href="${esc(link(p))}" target="_blank" rel="noopener">${esc(p.title.replace(/\.$/,''))}</a><span class="meta">${esc(p.authors)}</span><span class="meta"><i>${esc(p.journal)}</i></span></td>
       <td><div class="rate" role="group" aria-label="Fondness">${[0,1,2,3,4].map(v=>`<button type="button" data-v="${v}" title="${SCALE[v]}" aria-pressed="${ratings[p.pmid]===v}">${v}</button>`).join('')}</div><label class="why" ${(ratings[p.pmid]||0)>=3?'':'hidden'}><textarea id="why-${p.pmid}" rows="2" maxlength="280" placeholder="One sentence: why did you love it?">${esc(whys[p.pmid]||'')}</textarea></label></td>
     </tr>`;}).join('');
     const recent=papers.filter(p=>p.year>=YEAR-1).length;
@@ -246,7 +285,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     if(!why.hidden && !whys[p.pmid]) why.querySelector('textarea').focus();
     refresh();
   });
-  ['exLetters','exPreprints','topN'].forEach(id=>$(id).addEventListener('input',refresh));
+  ['exLetters','exPreprints','topN'].forEach(id=>$(id).addEventListener('input',()=>{ refresh(); scheduleHash(); }));
   $('candBody').addEventListener('input',e=>{
     const t=e.target.closest('textarea'); if(!t) return;
     whys[t.id.slice(4)]=t.value; save(); refresh();
@@ -260,7 +299,12 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     const last=$('last').value.trim(), init=$('init').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
     const go=$('go'), st=$('status');
     if(!orcid && !(last&&init)){ st.textContent='Enter an ORCID iD, or a last name and first initial.'; return; }
-    key=(orcid||last+'_'+init).toLowerCase(); load(); go.disabled=true;
+    if(orcid && !ORCID_RE.test(orcid)){ st.textContent='That ORCID iD should look like 0000-0000-0000-0000.'; return; }
+    cur=null; clearTimeout(hashT);
+    key=(orcid||last+'_'+init).toLowerCase(); load();
+    // A link's ratings win over whatever this browser remembered for the same person.
+    if(pending){ const w=pending.who; if((w.o||w.n+'_'+w.i).toLowerCase()===key){ ratings=pending.r; whys=pending.w; } pending=null; }
+    go.disabled=true;
     try{
       let ids=[]; let viaOrcid=false;
       if(orcid){
@@ -303,23 +347,48 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
         return {pmid:String(r.pmid),year:+r.year,title:r.title,journal:r.journal||'',cites:r.citation_count||0,doi:r.doi||'',authors};
       });
       st.textContent=viaOrcid?`${papers.length} papers from your ORCID record found in PubMed.`:`${papers.length} papers matched ${last} ${init}.`;
+      cur=viaOrcid?{o:orcid}:{n:last,i:init};
+      save();
       renderCandidates();
       $('candidates').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(err){ st.textContent='Stopped: '+err.message+'. Try again in a moment, or use the other route.'; }
     go.disabled=false;
   });
 
+  function copyText(txt,toastId,okMsg,failMsg){
+    const t=$(toastId);
+    const done=()=>{ t.textContent=okMsg; setTimeout(()=>t.textContent='',2500); };
+    const fail=()=>{ t.textContent=failMsg; };
+    try{ navigator.clipboard.writeText(txt).then(done,fail); }catch(e){ fail(); }
+  }
   $('copy').addEventListener('click',()=>{
     const rows=currentRows().slice(0,+$('topN').value||10);
     const txt=rows.map((p,i)=>`${i+1}. MOCC ${p.mocc.toFixed(0)} — ${p.authors}. ${p.title.replace(/\.$/,'')}. ${p.journal} ${p.year}. ${link(p)}${p.why?'\n   “'+p.why+'”':''}`).join('\n')
       +'\n\nMOCC = L × (years since publication)² ÷ (citations + 1)';
-    const done=()=>{ $('toast').textContent='Copied'; setTimeout(()=>$('toast').textContent='',2000); };
-    const fail=()=>{ $('toast').textContent='Copy blocked here; select the table instead.'; };
-    try{ navigator.clipboard.writeText(txt).then(done,fail); }catch(e){ fail(); }
+    copyText(txt,'toast','Copied','Copy blocked here; select the table instead.');
   });
+  document.querySelectorAll('.linkbtn').forEach(b=>b.addEventListener('click',()=>{
+    clearTimeout(hashT); writeHash();
+    copyText(location.href,b.dataset.toast,'Link copied','Copy blocked here; copy the address from your browser instead.');
+  }));
+
+  /* ---- open a saved link: fill the form, restore the ratings, run the search ---- */
+  function openFromAddress(){
+    const s=parseHash(location.hash); if(!s) return;
+    pending=s; lastHash=location.hash;
+    $('orcid').value=s.who.o||''; $('last').value=s.who.n||''; $('init').value=s.who.i||'';
+    $('exLetters').checked=s.letters; $('exPreprints').checked=s.preprints; $('topN').value=s.top;
+    if($('search').requestSubmit) $('search').requestSubmit(); else $('go').click();
+  }
+  if(!FRAMED){
+    $('saveNote').textContent="Your ratings and sentences are saved in this page's address as you go. Bookmark it or copy your link to pick up where you left off on any device. Anyone you send the link to sees them too.";
+    document.querySelectorAll('.linkbtn').forEach(b=>b.hidden=false);
+    window.addEventListener('hashchange',()=>{ if(location.hash!==lastHash) openFromAddress(); });
+  }
 
   refresh();
+  if(!FRAMED) openFromAddress();
 })();
 </script>
-</body>
-</html>
+
+</body></html>
