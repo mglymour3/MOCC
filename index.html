@@ -465,9 +465,9 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     const fy=H-CARD.FOOT; ctx.fillStyle=CARD.gray; ctx.fillRect(0,fy,W,CARD.FOOT);
     ctx.fillStyle=CARD.muted; ctx.font=`italic 20px ${CARD.serif}`; ctx.fillText('MOCC = L × (years since publication)² ÷ (citations + 1)',X,fy+43);
     ctx.textAlign='right'; ctx.fillStyle=CARD.purple; ctx.font=`bold 20px ${CARD.sans}`; ctx.fillText('Find yours: bit.ly/mocc-index',W-X,fy+43);
-    // list: the largest text that fits, giving up sentence lines and second title lines before shrinking far
+    // list: the largest text that fits; when space is tight, a second line of the author's sentence is kept ahead of a second line of title
     const top=CARD.HEAD+14, avail=fy-10-top; let plan=null;
-    const tries=[[3,3,1.1],[2,2,.9],[2,1,.82],[1,1,.78],[1,0,.7]];
+    const tries=[[3,3,1.1],[2,2,.9],[1,2,.8],[2,1,.82],[1,1,.78],[1,0,.7]];
     outer: for(const [tl,ql,floor] of tries) for(let s=1.5;s>=floor-1e-9;s-=.04){ const pl=planCard(ctx,rows,s,tl,ql); if(pl.total<=avail){ plan=pl; break outer; } }
     if(!plan) plan=planCard(ctx,rows,.6,1,0);
     const f=plan.f, extra=Math.max(0,Math.min((avail-plan.total)/Math.max(1,rows.length),f.titleLH*1.4));
