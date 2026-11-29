@@ -87,7 +87,8 @@ td.title .quote{display:block;margin-top:4px;font-family:var(--display);font-sty
 .hint{font-size:13px;color:var(--muted)}
 .tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 18px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
 .tools .note{flex:1 1 28ch;min-width:0}
-.toast{font-size:13px;color:var(--good)}
+.toast{font-size:13px;color:var(--good);overflow-wrap:anywhere;min-width:0}
+.ghost:disabled{opacity:.6;cursor:wait}
 footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
 @media (max-width:640px){
   form.search{grid-template-columns:1fr}
@@ -151,6 +152,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     <div class="tools">
       <span class="note" id="saveNote">Ratings stay in this browser.</span>
       <button type="button" class="ghost linkbtn" data-toast="toast1" hidden>Copy my link</button>
+      <button type="button" class="ghost shortbtn" data-toast="toast1" hidden>Get a short link</button>
       <button type="button" class="ghost" id="clear">Clear my ratings</button>
       <span class="toast" id="toast1"></span>
     </div>
@@ -168,6 +170,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     <div class="tools">
       <button type="button" class="ghost" id="copy">Copy list as text</button>
       <button type="button" class="ghost linkbtn" data-toast="toast" hidden>Copy my link</button>
+      <button type="button" class="ghost shortbtn" data-toast="toast" hidden>Get a short link</button>
       <span class="toast" id="toast"></span>
     </div>
   </section>
@@ -386,6 +389,24 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     copyText(location.href,b.dataset.toast,'Link copied','Copy blocked here; copy the address from your browser instead.');
   }));
 
+  /* ---- short links: is.gd first, da.gd if it's down. Both are free, need no account and answer requests from a web page. ---- */
+  let shortFor='', shortUrl='';
+  async function shorten(long){
+    try{ const r=await fetch('https://is.gd/create.php?format=json&url='+encodeURIComponent(long)); const j=await r.json(); if(j&&/^https:\/\/is\.gd\/\w+$/.test(j.shorturl||'')) return j.shorturl; }catch(e){}
+    try{ const r=await fetch('https://da.gd/s?url='+encodeURIComponent(long)); const t=(await r.text()).trim(); if(r.ok&&/^https:\/\/da\.gd\/\w+$/.test(t)) return t; }catch(e){}
+    return '';
+  }
+  document.querySelectorAll('.shortbtn').forEach(b=>b.addEventListener('click',async()=>{
+    clearTimeout(hashT); writeHash();
+    const t=$(b.dataset.toast), long=location.href;
+    b.disabled=true; t.textContent='Making a short link…';
+    if(shortFor!==long){ shortUrl=await shorten(long); shortFor=shortUrl?long:''; }
+    b.disabled=false;
+    if(!shortUrl){ t.textContent="Couldn't make a short link just now. Use Copy my link instead, or paste that link into tinyurl.com."; return; }
+    const show=copied=>{ t.textContent=(copied?'Copied: ':'Your short link: ')+shortUrl+' — it holds your ratings as they are right now, so make a new one if you change them.'; };
+    try{ navigator.clipboard.writeText(shortUrl).then(()=>show(true),()=>show(false)); }catch(e){ show(false); }
+  }));
+
   /* ---- open a saved link: fill the form, restore the ratings, run the search ---- */
   function openFromAddress(){
     const s=parseHash(location.hash); if(!s) return;
@@ -395,8 +416,8 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     if($('search').requestSubmit) $('search').requestSubmit(); else $('go').click();
   }
   if(!FRAMED){
-    $('saveNote').textContent="Your ratings and sentences are saved in this page's address as you go. Bookmark it or copy your link to pick up where you left off on any device. Anyone you send the link to sees them too.";
-    document.querySelectorAll('.linkbtn').forEach(b=>b.hidden=false);
+    $('saveNote').textContent="Your ratings and sentences are saved in this page's address as you go. Bookmark it or copy your link to pick up where you left off on any device. Anyone you send the link to sees them too. A short link is made by is.gd, a free shortening service, which receives your link to do it.";
+    document.querySelectorAll('.linkbtn,.shortbtn').forEach(b=>b.hidden=false);
     window.addEventListener('hashchange',()=>{ if(location.hash!==lastHash) openFromAddress(); });
   }
 
