@@ -129,7 +129,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
 
   <form class="search" id="search">
     <label>ORCID iD <input id="orcid" name="orcid" placeholder="0000-0000-0000-0000" inputmode="numeric" pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9Xx]" autocomplete="off"></label>
-    <label>Or last name and first initial(s), if your ORCID record is thin <span style="display:flex;gap:8px"><input id="last" name="last" placeholder="Researcher" autocomplete="family-name" style="flex:2"><input id="init" name="init" placeholder="AB" maxlength="4" style="flex:1"></span></label>
+    <label>Last name and first initial(s). Fill in both for the fullest list <span style="display:flex;gap:8px"><input id="last" name="last" placeholder="Researcher" autocomplete="family-name" style="flex:2"><input id="init" name="init" placeholder="AB" maxlength="4" style="flex:1"></span></label>
     <div class="opts">
       <label><input type="checkbox" id="exLetters" checked> Drop letters and replies</label>
       <label><input type="checkbox" id="exPreprints" checked> Drop preprints</label>
@@ -137,7 +137,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     </div>
     <div class="actions">
       <button type="submit" class="primary" id="go">Find my papers</button>
-      <span class="status" id="status">Reads the works on your ORCID record, finds them in PubMed, and gets NIH iCite citation counts. Nothing leaves your browser except those requests.</span>
+      <span class="status" id="status">Finds your papers in PubMed and on your ORCID record, then checks each one's citations in NIH iCite, Crossref and Semantic Scholar and keeps the highest count. Nothing leaves your browser except those lookups.</span>
     </div>
   </form>
 
@@ -195,7 +195,8 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
   </section>
 
   <footer>
-    <p>Citation counts come from NIH iCite and count only citing papers that are themselves in PubMed, so they run lower than Google Scholar. The ORCID route only sees works you've added to your record; the name route sees everything PubMed attributes to that name, namesakes included, so leave anything that isn't yours unrated. Papers from the current and previous year are omitted. Candidates are listed by base score (years² ÷ citations + 1) so the papers that could place are at the top.</p>
+    <p>A paper's citation count is the highest of three: NIH iCite (citations from papers in PubMed), Crossref, and Semantic Scholar. Hover over a count to see all three. Google Scholar and Web of Science can't be checked automatically, and Scholar will often show more.</p>
+    <p>The name search sees everything PubMed attributes to that name, namesakes included, so leave anything that isn't yours unrated. Papers outside PubMed come from your ORCID record, so add any that are missing there. Papers from the current and previous year are omitted. Candidates are listed by base score (years² ÷ citations + 1) so the papers that could place are at the top.</p>
   </footer>
 </div>
 
@@ -214,15 +215,24 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
   let cur=null;      // who the loaded papers belong to: {o} or {n,i}
   let pending=null;  // state read from the address, waiting for its search to finish
   let lastHash='';
-  function load(){ try{ ratings=JSON.parse(localStorage.getItem('mocc:'+key)||'{}'); whys=JSON.parse(localStorage.getItem('moccwhy:'+key)||'{}'); }catch(e){ ratings={}; whys={}; } }
+  let altKey='';  // where ratings used to be kept for someone who filled in both an ORCID iD and a name
+  function load(){
+    const get=k=>{ try{ return [JSON.parse(localStorage.getItem('mocc:'+k)||'{}'),JSON.parse(localStorage.getItem('moccwhy:'+k)||'{}')]; }catch(e){ return [{},{}]; } };
+    [ratings,whys]=get(key);
+    if(altKey && !Object.keys(ratings).length && !Object.keys(whys).length) [ratings,whys]=get(altKey);
+  }
+  // Papers outside PubMed have no PubMed ID, so they get a short id made from their DOI.
+  function did(doi){ let h=2166136261; const t=String(doi).toLowerCase(); for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return 'd'+(h>>>0).toString(36); }
+  function keyOf(w){ return (w.n?w.n+'_'+w.i:w.o).toLowerCase(); }
   function save(){ try{ localStorage.setItem('mocc:'+key,JSON.stringify(ratings)); localStorage.setItem('moccwhy:'+key,JSON.stringify(whys)); }catch(e){} scheduleHash(); }
 
   /* ---- state in the address: #o=<orcid>&r=<pmid>-<L>.<pmid>-<L>&w=<json of why sentences> ---- */
   /*HASH-START*/
   function buildHash(who,ratings,whys,opts){
     const q=new URLSearchParams();
-    if(who.o) q.set('o',who.o); else { q.set('n',who.n); q.set('i',who.i); }
-    const r=Object.keys(ratings).filter(k=>/^\d+$/.test(k)).map(k=>k+'-'+ratings[k]).join('.');
+    if(who.n){ q.set('n',who.n); q.set('i',who.i); }
+    if(who.o) q.set('o',who.o);
+    const r=Object.keys(ratings).filter(k=>/^(\d{1,9}|d[0-9a-z]{1,7})$/.test(k)).map(k=>k+'-'+ratings[k]).join('.');
     if(r) q.set('r',r);
     const w={}; for(const k in whys){ const t=String(whys[k]||'').trim(); if(t) w[k]=t; }
     if(Object.keys(w).length) q.set('w',JSON.stringify(w));
@@ -236,10 +246,10 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     let q; try{ q=new URLSearchParams(h); }catch(e){ return null; }
     const o=(q.get('o')||'').trim().toUpperCase();
     const n=(q.get('n')||'').trim().slice(0,60), i=(q.get('i')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
-    const who=ORCID_RE.test(o)?{o}:(n&&i?{n,i}:null);
-    if(!who) return null;
-    const r={}; (q.get('r')||'').split('.').forEach(x=>{ const m=/^(\d{1,9})-([0-4])$/.exec(x); if(m) r[m[1]]=+m[2]; });
-    const w={}; try{ const j=JSON.parse(q.get('w')||'{}'); for(const k in j) if(/^\d{1,9}$/.test(k)&&typeof j[k]==='string') w[k]=j[k].slice(0,280); }catch(e){}
+    const who={}; if(n&&i){ who.n=n; who.i=i; } if(ORCID_RE.test(o)) who.o=o;
+    if(!who.n&&!who.o) return null;
+    const r={}; (q.get('r')||'').split('.').forEach(x=>{ const m=/^(\d{1,9}|d[0-9a-z]{1,7})-([0-4])$/.exec(x); if(m) r[m[1]]=+m[2]; });
+    const w={}; try{ const j=JSON.parse(q.get('w')||'{}'); for(const k in j) if(/^(\d{1,9}|d[0-9a-z]{1,7})$/.test(k)&&typeof j[k]==='string') w[k]=j[k].slice(0,280); }catch(e){}
     const t=parseInt(q.get('t'),10);
     return {who,r,w,letters:q.get('l')!=='0',preprints:q.get('p')!=='0',top:t>=3&&t<=50?t:10};
   }
@@ -255,7 +265,7 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
   function mocc(p){ return (ratings[p.pmid]||0)*base(p); }
   function eligible(p){
     if($('exLetters').checked && LETTER.test(p.title)) return false;
-    if($('exPreprints').checked && PREPRINT.test(p.journal||'')) return false;
+    if($('exPreprints').checked && (p.preprint||PREPRINT.test(p.journal||''))) return false;
     if(p.year >= YEAR-1) return false;
     return true;
   }
@@ -285,11 +295,12 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     document.querySelectorAll('#candBody tr').forEach(tr=>{ tr.hidden=!eligible(papers[+tr.dataset.i]); });
   }
 
+  function countNote(p){ const b=[]; if(p.ic!=null) b.push('PubMed (iCite) '+p.ic); if(p.cr!=null) b.push('Crossref '+p.cr); if(p.s2!=null) b.push('Semantic Scholar '+p.s2); return b.join(' · ')+' — the highest is used'; }
   function renderCandidates(){
     const idx=papers.map((p,i)=>i).sort((a,b)=>base(papers[b])-base(papers[a]));
     $('candBody').innerHTML=idx.map(i=>{const p=papers[i];return `<tr data-i="${i}">
-      <td class="n">${p.year}</td><td class="n">${p.cites}</td><td class="n">${base(p).toFixed(1)}</td>
-      <td class="title"><a href="${esc(link(p))}" target="_blank" rel="noopener">${esc(p.title.replace(/\.$/,''))}</a><span class="meta">${esc(p.authors)}</span><span class="meta"><i>${esc(p.journal)}</i></span></td>
+      <td class="n">${p.year}</td><td class="n" title="${esc(countNote(p))}">${p.cites}</td><td class="n">${base(p).toFixed(1)}</td>
+      <td class="title"><a href="${esc(link(p))}" target="_blank" rel="noopener">${esc(p.title.replace(/\.$/,''))}</a><span class="meta">${esc(p.authors)}</span><span class="meta"><i>${esc(p.journal)}</i>${p.src==='crossref'?' · not in PubMed':''}</span></td>
       <td><div class="rate" role="group" aria-label="Fondness">${[0,1,2,3,4].map(v=>`<button type="button" data-v="${v}" title="${SCALE[v]}" aria-pressed="${ratings[p.pmid]===v}">${v}</button>`).join('')}</div><label class="why" ${(ratings[p.pmid]||0)>=3?'':'hidden'}><textarea id="why-${p.pmid}" rows="2" maxlength="280" placeholder="One sentence: why did you love it?">${esc(whys[p.pmid]||'')}</textarea></label></td>
     </tr>`;}).join('');
     const recent=papers.filter(p=>p.year>=YEAR-1).length;
@@ -315,13 +326,13 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
   });
   $('clear').addEventListener('click',()=>{ ratings={}; whys={}; save(); renderCandidates(); });
 
-  // PubMed allows about three requests a second and drops the rest, so space its calls out and retry a dropped one.
+  // PubMed and Crossref both drop requests that come too fast, so space each one's calls out and retry a dropped one.
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  let ncbiNext=0;
+  const PACE=[[/ncbi\.nlm\.nih\.gov$/,400],[/crossref\.org$/,1100]]; const nextAt={};
   async function getJSON(u,opts){
-    const full=new URL(u).host, host=full.replace(/^(pub|eutils)\./,''), ncbi=/ncbi\.nlm\.nih\.gov$/.test(full);
+    const full=new URL(u).host, host=full.replace(/^(pub|eutils|api)\./,''), pace=PACE.find(x=>x[0].test(full));
     for(let attempt=0;;attempt++){
-      if(ncbi){ const wait=ncbiNext-Date.now(); ncbiNext=Math.max(Date.now(),ncbiNext)+400; if(wait>0) await sleep(wait); }
+      if(pace){ const wait=(nextAt[host]||0)-Date.now(); nextAt[host]=Math.max(Date.now(),nextAt[host]||0)+pace[1]; if(wait>0) await sleep(wait); }
       let r=null; try{ r=await fetch(u,opts); }catch(e){}
       if(r&&r.ok) return r.json();
       const retry=attempt<3&&(!r||r.status===429||r.status>=500);
@@ -329,21 +340,74 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
       await sleep(1000*(attempt+1));
     }
   }
+
+  /* ---- papers and counts from beyond PubMed ---- */
+  const CR='https://api.crossref.org/works?';
+  const crDoi=d=>'doi:'+String(d).replace(/[&#+,%\s]/g,c=>encodeURIComponent(c));
+  const normT=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
+  function fmtAuthors(a){ return a.length>8?a.slice(0,7).join(', ')+', … '+a[a.length-1]:a.join(', '); }
+  function fromCrossref(x){
+    const doi=String(x.DOI||'').toLowerCase();
+    const title=String((x.title||[])[0]||'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+    const dp=(x.issued&&x.issued['date-parts']&&x.issued['date-parts'][0])||[]; const year=+dp[0]||0;
+    if(!doi||!title||!year) return null;
+    if(!/^(journal-article|book-chapter|proceedings-article|posted-content|book|monograph|edited-book|report|reference-entry)$/.test(x.type||'')) return null;
+    const a=(x.author||[]).map(u=>u.family?u.family+(u.given?' '+u.given.split(/[\s.-]+/).filter(Boolean).map(w=>w[0]).join('').toUpperCase():''):(u.name||'')).filter(Boolean);
+    const n=x['is-referenced-by-count']||0;
+    return {pmid:did(doi),year,title,journal:String((x['container-title']||[])[0]||'').replace(/&amp;/g,'&')||(x.type==='posted-content'?'Preprint':''),cites:n,ic:null,cr:n,s2:null,doi,authors:fmtAuthors(a),src:'crossref',preprint:x.type==='posted-content'};
+  }
+  // Papers on the ORCID record that PubMed doesn't have: look them up in Crossref by DOI.
+  async function outsidePubMed(dois,st){
+    const have=new Set(papers.map(p=>(p.doi||'').toLowerCase()).filter(Boolean)), titles=new Set(papers.map(p=>normT(p.title)));
+    const missing=[...new Set(dois.map(d=>d.toLowerCase()))].filter(d=>/^10\.\d{4,9}\/\S+$/.test(d)&&!have.has(d));
+    const found=[];
+    for(let i=0;i<missing.length;i+=40){
+      st.textContent=`Looking up papers outside PubMed… ${Math.min(i+40,missing.length)} of ${missing.length}`;
+      const j=await getJSON(CR+'rows=40&select=DOI,is-referenced-by-count,title,author,container-title,issued,type&filter='+missing.slice(i,i+40).map(crDoi).join(','));
+      for(const x of ((j.message||{}).items||[])){ const p=fromCrossref(x); if(!p) continue; const t=normT(p.title); if(t.length>12&&titles.has(t)) continue; titles.add(t); found.push(p); }
+    }
+    return found;
+  }
+  // A second and third opinion on every count. Each paper keeps the highest of the three.
+  async function widerCounts(st){
+    const failed=[];
+    const s2=(async()=>{
+      const all=papers.map(p=>p.src==='pubmed'?'PMID:'+p.pmid:'DOI:'+p.doi);
+      for(let i=0;i<all.length;i+=500){
+        const res=await getJSON('https://api.semanticscholar.org/graph/v1/paper/batch?fields=citationCount',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:all.slice(i,i+500)})});
+        if(Array.isArray(res)) res.forEach((x,k)=>{ if(x&&typeof x.citationCount==='number'&&papers[i+k]) papers[i+k].s2=x.citationCount; });
+      }
+    })().catch(()=>{ failed.push('Semantic Scholar'); });
+    const cr=(async()=>{
+      const list=papers.filter(p=>p.src==='pubmed'&&/^10\.\d{4,9}\/\S+$/.test(p.doi||'')), by={}; list.forEach(p=>{ by[p.doi.toLowerCase()]=p; });
+      for(let i=0;i<list.length;i+=100){
+        st.textContent=`Checking citations beyond PubMed… ${Math.min(i+100,list.length)} of ${list.length}`;
+        const j=await getJSON(CR+'rows=100&select=DOI,is-referenced-by-count&filter='+list.slice(i,i+100).map(p=>crDoi(p.doi)).join(','));
+        ((j.message||{}).items||[]).forEach(x=>{ const p=by[String(x.DOI||'').toLowerCase()]; if(p) p.cr=x['is-referenced-by-count']||0; });
+      }
+    })().catch(()=>{ failed.push('Crossref'); });
+    await Promise.all([s2,cr]);
+    papers.forEach(p=>{ p.cites=Math.max(p.ic||0,p.cr||0,p.s2||0); });
+    return failed;
+  }
+
   $('search').addEventListener('submit',async e=>{
     e.preventDefault();
     const orcid=$('orcid').value.trim().toUpperCase();
-    const last=$('last').value.trim(), init=$('init').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+    let last=$('last').value.trim(), init=$('init').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
     const go=$('go'), st=$('status');
-    if(!orcid && !(last&&init)){ st.textContent='Enter an ORCID iD, or a last name and first initial.'; return; }
+    if(!(last&&init)){ last=''; init=''; }
+    if(!orcid && !last){ st.textContent='Enter an ORCID iD, or a last name and first initial.'; return; }
     if(orcid && !ORCID_RE.test(orcid)){ st.textContent='That ORCID iD should look like 0000-0000-0000-0000.'; return; }
+    const who={}; if(last){ who.n=last; who.i=init; } if(orcid) who.o=orcid;
     cur=null; clearTimeout(hashT);
-    key=(orcid||last+'_'+init).toLowerCase(); load();
+    key=keyOf(who); altKey=(who.n&&who.o)?who.o.toLowerCase():''; load();
     // A link that carries ratings wins over whatever this browser remembered for the same person; a bare link leaves the remembered ones alone.
-    if(pending){ const w=pending.who; const has=Object.keys(pending.r).length||Object.keys(pending.w).length;
-      if(has && (w.o||w.n+'_'+w.i).toLowerCase()===key){ ratings=pending.r; whys=pending.w; } pending=null; }
+    if(pending){ const has=Object.keys(pending.r).length||Object.keys(pending.w).length;
+      if(has && keyOf(pending.who)===key){ ratings=pending.r; whys=pending.w; } pending=null; }
     go.disabled=true;
     try{
-      let ids=[]; let viaOrcid=false;
+      let ids=[], orcidDois=[]; const orcidIds=new Set();
       if(orcid){
         st.textContent='Reading your ORCID record…';
         const w=await getJSON(`https://pub.orcid.org/v3.0/${orcid}/works`,{headers:{Accept:'application/json'}}).catch(e=>{ throw new Error(/404/.test(e.message)?'ORCID '+orcid+' not found':e.message); });
@@ -352,43 +416,52 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
           const t=(e['external-id-type']||'').toLowerCase(), v=(e['external-id-value']||'').trim();
           if(t==='pmid'&&/^\d+$/.test(v)) pm.add(v); else if(t==='doi'&&v) dois.add(v.replace(/^https?:\/\/(dx\.)?doi\.org\//i,''));
         }
-        ids=[...pm];
-        const d=[...dois]; let found=0;
-        for(let i=0;i<d.length;i+=25){
-          st.textContent=`Matching ORCID works to PubMed… ${Math.min(i+25,d.length)} of ${d.length} DOIs`;
-          const term=d.slice(i,i+25).map(x=>'"'+x.replace(/"/g,'')+'"[DOI]').join(' OR ');
+        ids=[...pm]; orcidDois=[...dois];
+        for(let i=0;i<orcidDois.length;i+=25){
+          st.textContent=`Matching ORCID works to PubMed… ${Math.min(i+25,orcidDois.length)} of ${orcidDois.length} DOIs`;
+          const term=orcidDois.slice(i,i+25).map(x=>'"'+x.replace(/"/g,'')+'"[DOI]').join(' OR ');
           const es=await getJSON('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmax=100&retmode=json&term='+encodeURIComponent(term));
-          const got=es.esearchresult.idlist||[]; found+=got.length; ids.push(...got);
+          ids.push(...(es.esearchresult.idlist||[]));
         }
-        ids=[...new Set(ids)]; viaOrcid=true;
-        if(!ids.length){ st.textContent='Your ORCID record has no works PubMed can find. Add them on orcid.org, or use the name route.'; go.disabled=false; return; }
-      } else {
+        ids.forEach(x=>orcidIds.add(String(x)));
+        if(!ids.length && !orcidDois.length && !last){ st.textContent='Your ORCID record has no works with a DOI or PubMed ID. Add them on orcid.org, or search by name.'; go.disabled=false; return; }
+      }
+      if(last){
         st.textContent='Searching PubMed…';
         const es=await getJSON(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(`${last} ${init}[Author]`)}&retmax=3000&retmode=json`);
-        ids=es.esearchresult.idlist||[];
-        if(!ids.length){ st.textContent='PubMed found nothing for that name. Check the spelling and initial.'; go.disabled=false; return; }
+        const got=es.esearchresult.idlist||[];
+        if(!got.length && !orcid){ st.textContent='PubMed found nothing for that name. Check the spelling and initial.'; go.disabled=false; return; }
+        ids.push(...got);
       }
+      ids=[...new Set(ids.map(String))];
       const rows=[];
       for(let i=0;i<ids.length;i+=100){
-        st.textContent=`Getting citation counts… ${Math.min(i+100,ids.length)} of ${ids.length}`;
+        st.textContent=`Getting PubMed citation counts… ${Math.min(i+100,ids.length)} of ${ids.length}`;
         const d=await getJSON('https://icite.od.nih.gov/api/pubs?pmids='+ids.slice(i,i+100).join(',')+'&fl=pmid,year,title,journal,authors,citation_count,doi');
         rows.push(...d.data);
       }
       const ln=last.toLowerCase();
-      papers=rows.filter(r=>r.year&&r.title&&(viaOrcid||(r.authors||[]).some(a=>{
+      papers=rows.filter(r=>r.year&&r.title&&(orcidIds.has(String(r.pmid))||(last&&(r.authors||[]).some(a=>{
         const n=(a.fullName||'').toLowerCase(); const parts=n.split(','); if(parts.length<2) return false;
         return parts[0].trim()===ln && parts[1].trim().replace(/[^a-z]/g,'').toUpperCase().startsWith(init[0]);
-      }))).map(r=>{
+      })))).map(r=>{
         const a=(r.authors||[]).map(x=>{const [ln,fn='']=(x.fullName||'').split(','); return ln.trim()+(fn.trim()?' '+fn.trim().split(/[\s-]+/).map(w=>w[0]).join('').toUpperCase():'');}).filter(Boolean);
-        const authors=a.length>8?a.slice(0,7).join(', ')+', … '+a[a.length-1]:a.join(', ');
-        return {pmid:String(r.pmid),year:+r.year,title:r.title,journal:r.journal||'',cites:r.citation_count||0,doi:r.doi||'',authors};
+        const n=r.citation_count||0;
+        return {pmid:String(r.pmid),year:+r.year,title:r.title,journal:r.journal||'',cites:n,ic:n,cr:null,s2:null,doi:r.doi||'',authors:fmtAuthors(a),src:'pubmed'};
       });
-      st.textContent=viaOrcid?`${papers.length} papers from your ORCID record found in PubMed.`:`${papers.length} papers matched ${last} ${init}.`;
-      cur=viaOrcid?{o:orcid}:{n:last,i:init};
+      const nPub=papers.length; let nExtra=0; const failed=[];
+      if(orcidDois.length){ try{ const extra=await outsidePubMed(orcidDois,st); nExtra=extra.length; papers.push(...extra); }catch(err){ failed.push('Crossref'); } }
+      if(!papers.length){ st.textContent='No papers found. Check the ORCID iD or the name and try again.'; go.disabled=false; return; }
+      st.textContent='Checking citations beyond PubMed…';
+      (await widerCounts(st)).forEach(x=>{ if(!failed.includes(x)) failed.push(x); });
+      st.textContent=`${papers.length} papers: ${nPub} from PubMed${orcid?` and ${nExtra} more from your ORCID record`:''}.`
+        +(failed.length?` Couldn't reach ${failed.join(' or ')} this time, so some citation counts may run low.`:'')
+        +(orcid?'':" Add your ORCID iD and search again to include papers that aren't in PubMed.");
+      cur=who;
       save();
       renderCandidates();
       $('candidates').scrollIntoView({behavior:'smooth',block:'start'});
-    }catch(err){ st.textContent='Stopped: '+err.message+'. Try again in a moment, or use the other route.'; }
+    }catch(err){ st.textContent='Stopped: '+err.message+'. Try again in a moment.'; }
     go.disabled=false;
   });
 
