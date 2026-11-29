@@ -315,8 +315,9 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     if(orcid && !ORCID_RE.test(orcid)){ st.textContent='That ORCID iD should look like 0000-0000-0000-0000.'; return; }
     cur=null; clearTimeout(hashT);
     key=(orcid||last+'_'+init).toLowerCase(); load();
-    // A link's ratings win over whatever this browser remembered for the same person.
-    if(pending){ const w=pending.who; if((w.o||w.n+'_'+w.i).toLowerCase()===key){ ratings=pending.r; whys=pending.w; } pending=null; }
+    // A link that carries ratings wins over whatever this browser remembered for the same person; a bare link leaves the remembered ones alone.
+    if(pending){ const w=pending.who; const has=Object.keys(pending.r).length||Object.keys(pending.w).length;
+      if(has && (w.o||w.n+'_'+w.i).toLowerCase()===key){ ratings=pending.r; whys=pending.w; } pending=null; }
     go.disabled=true;
     try{
       let ids=[]; let viaOrcid=false;
