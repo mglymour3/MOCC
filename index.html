@@ -403,8 +403,10 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
     if(shortFor!==long){ shortUrl=await shorten(long); shortFor=shortUrl?long:''; }
     b.disabled=false;
     if(!shortUrl){ t.textContent="Couldn't make a short link just now. Use Copy my link instead, or paste that link into tinyurl.com."; return; }
+    // Show the link straight away; copying can be slow or refused, and the link must not wait on it.
     const show=copied=>{ t.textContent=(copied?'Copied: ':'Your short link: ')+shortUrl+' — it holds your ratings as they are right now, so make a new one if you change them.'; };
-    try{ navigator.clipboard.writeText(shortUrl).then(()=>show(true),()=>show(false)); }catch(e){ show(false); }
+    show(false);
+    try{ navigator.clipboard.writeText(shortUrl).then(()=>show(true),()=>{}); }catch(e){}
   }));
 
   /* ---- open a saved link: fill the form, restore the ratings, run the search ---- */
