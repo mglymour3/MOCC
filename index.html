@@ -292,7 +292,20 @@ footer{font-size:13px;color:var(--muted);max-width:62ch;display:grid;gap:8px}
   });
   $('clear').addEventListener('click',()=>{ ratings={}; whys={}; save(); renderCandidates(); });
 
-  async function getJSON(u,opts){ const host=new URL(u).host.replace(/^(pub|eutils)\./,''); let r; try{ r=await fetch(u,opts); }catch(e){ throw new Error('no answer from '+host+' (blocked, offline, or the request was too long)'); } if(!r.ok) throw new Error(r.status+' from '+host); return r.json(); }
+  // PubMed allows about three requests a second and drops the rest, so space its calls out and retry a dropped one.
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  let ncbiNext=0;
+  async function getJSON(u,opts){
+    const full=new URL(u).host, host=full.replace(/^(pub|eutils)\./,''), ncbi=/ncbi\.nlm\.nih\.gov$/.test(full);
+    for(let attempt=0;;attempt++){
+      if(ncbi){ const wait=ncbiNext-Date.now(); ncbiNext=Math.max(Date.now(),ncbiNext)+400; if(wait>0) await sleep(wait); }
+      let r=null; try{ r=await fetch(u,opts); }catch(e){}
+      if(r&&r.ok) return r.json();
+      const retry=attempt<3&&(!r||r.status===429||r.status>=500);
+      if(!retry){ if(!r) throw new Error('no answer from '+host+' (blocked, offline, or the request was too long)'); throw new Error(r.status+' from '+host); }
+      await sleep(1000*(attempt+1));
+    }
+  }
   $('search').addEventListener('submit',async e=>{
     e.preventDefault();
     const orcid=$('orcid').value.trim().toUpperCase();
